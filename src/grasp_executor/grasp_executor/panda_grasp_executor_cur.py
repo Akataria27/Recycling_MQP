@@ -57,6 +57,30 @@ class PandaGraspExecutor(Node):
         # self.moveit2.max_velocity = 0.1
         # self.moveit2.max_acceleration = 0.1
 
+        #Collision Blocks
+        self.moveit2.add_collision_box(
+            id="wall_left",
+            size=(2.0, 0.05, 1.0),             # x length, y thickness, z height
+            position=(0.0, -0.5 - 0.025, 0.5), # center offset by half thickness
+            quat_xyzw=(0.0, 0.0, 0.0, 1.0),    # no rotation
+            frame_id="panda_link0",
+        )
+        self.moveit2.add_collision_box(
+                    id="wall_right",
+                    size=(2.0, 0.05, 1.0),             # x length, y thickness, z height
+                    position=(0.0, 0.5 - 0.025, 0.5), # center offset by half thickness
+                    quat_xyzw=(0.0, 0.0, 0.0, 1.0),    # no rotation
+                    frame_id="panda_link0",
+                )
+        self.moveit2.add_collision_box(
+                    id="wall_left",
+                    size=(2.0, 3.0, 0.05),             # x length, y thickness, z height
+                    position=(0.3, 0.0, -0.51), # center offset by half thickness
+                    quat_xyzw=(0.0, 0.0, 0.0, 1.0),    # no rotation
+                    frame_id="panda_link0",
+                )
+
+        
         self.get_logger().info('Panda Grasp Executor was Initialized')
 
     def ready_state(self):
@@ -148,7 +172,7 @@ class PandaGraspExecutor(Node):
         q = q_ref * q_future
         q = q.as_quat()
 
-        # 1. HOVER
+        # 1. 
         self.get_logger().info(f"1. Hover Above Object")
 
         grasp_candidate.pose.orientation.x = q[0]
@@ -226,7 +250,7 @@ class PandaGraspExecutor(Node):
         self.ready_state()
         self.moveit2.wait_until_executed()
 
-        # 8. End State
+        # 8. End State First thing I want to try is moving the end effector joint seperately from the rest. is that possible? like I want franka to be told to go to a hover pose, and rotate its end effector independentrly and then do the fo
         self.get_logger().info("Grasp Completed")
 
 def main():

@@ -20,8 +20,10 @@ CONVEYOR_WIDTH = 60 #cm
 NUM_BINS_X = 5
 NUM_BINS_Y = 30
 #current bins in the y dimension are shifted back by 4
-ARM_BIN_RANGE_Y = (2, 15)
-ARM_BIN_EXCLUSION = [(1, 10), (1, 11), (1, 12), (1, 13), (1, 14)]
+ARM_BIN_RANGE_Y = (4, 17)
+#Temp
+ARM_BIN_EXCLUSION = [(x, y) for x in [1] for y in range(4, 18)]
+# ARM_BIN_EXCLUSION = [(1, 10), (1, 11), (1, 12), (1, 13), (1, 14)]
 GANTRY_BIN_RANGE_Y = (10, 14)
 GANTRY_BIN_EXLUSION = []
 NUM_CLASSES = 5

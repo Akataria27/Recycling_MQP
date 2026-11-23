@@ -3,7 +3,6 @@ from rclpy.node import Node
 from time import sleep
 import pyads
 from grasp_interfaces.msg import GraspCandidate, TrackedObjectArray, TrackedObject
-import numpy as np
 from rclpy.time import Time
 from std_msgs.msg import String
 # Configuration parameters
@@ -23,11 +22,6 @@ class Gopal(Node):
         
         # Subscription
         self.sub = self.create_subscription(TrackedObject, '/gantry/target', self.callback, 1)
-
-        # 
-        self.obj_x = None
-        self.obj_y = None
-        self.obj_stamp = None   # rclpy Time
 
         # Publisher
         self.send_state = self.create_publisher(String, '/gantry_state', 1)
@@ -65,17 +59,17 @@ class Gopal(Node):
         self.send_state.publish(String(data='runnin'))
         self._logger.info('TrackedObject Received!')
 
-        Y_DISTANCE_BETWEEN = 1.31 # check again
+        Y_DISTANCE_BETWEEN = 1.5185# check again
 
         # if self.obj_stamp is not None:   # already got one, ignore
         #     return
         dt = (self.get_clock().now() - Time.from_msg(msg.header.stamp)).nanoseconds * 1e-9
         
-        delay = int((Y_DISTANCE_BETWEEN + msg.position.y)/speed - dt) - 3
+        delay = int((Y_DISTANCE_BETWEEN - msg.position.y)/speed - dt)
         x_now = msg.position.x
 
         # My cool transformation
-        x_cmd = 39000 + int(x_now * 100000) # 1000 machine unit is 1 cm # 39000
+        x_cmd = 38000 + int(x_now * 100000) # 1000 machine unit is 1 cm # 39000
 
         print(dt)
         print(delay)

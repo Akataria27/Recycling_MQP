@@ -36,7 +36,7 @@ trackedObjects = {}
 maxMissingFrames = 15
 
 #get model
-model = YOLO("/home/merlabros2/Recycling_MQP/src/grasp_perception/grasp_perception/NewwasteDetectorLatest.pt")
+model = YOLO("/home/merlabros2/Recycling_MQP/src/grasp_perception/grasp_perception/wasteDetector-11-21.pt")
 
 #for the class names
 #2 states one pulls from the model's knowledge the other is hard coded
@@ -196,24 +196,24 @@ class RealSenseObstacleNode(Node):
 
                 #roboflow messed with my labels so this is a temp fix for this model version
                 #comment out in future
-                correctedClass = -1
+                #correctedClass = -1
 
-                match cls:
-                    case 0:
-                        correctedClass = 3
-                    case 1:
-                        correctedClass = 0
-                    case 2:
-                        correctedClass = 1
-                    case 3:
-                        correctedClass = 2
-                    case 4:
-                        correctedClass = 4
+                #match cls:
+                #    case 0:
+                #       correctedClass = 3
+                #    case 1:
+                #        correctedClass = 0
+                #   case 2:
+                #        correctedClass = 1
+                #    case 3:
+                #        correctedClass = 2
+                #    case 4:
+                #        correctedClass = 4
                 
                 #add to tracking if new, or update location if not new
                 trackedObjects[trackId] = {
                     "box": (x1, y1, x2, y2),
-                    "class": correctedClass,
+                    "class": cls,
                     "confidence": confidence,
                     "center": (centerX, centerY),
                     "coordinate": (globalCoordinate[0], globalCoordinate[1], globalCoordinate[2]),
