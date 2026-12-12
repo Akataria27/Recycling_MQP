@@ -3,6 +3,8 @@
 ## Overview
 This project implements a complete control and grasping system for the Franka Emika Panda robot using ROS 2 Humble and MoveIt2. It includes simulation capabilities, motion planning, hardware control, object detection, and an integrated grasping pipeline with perception, planning, and execution modules.
 
+IMPORTNAT: IN PYMOVE IT DOS I HAD TO CHANGE THE LIBRARY CODE. SPECIFICALLY, I CHANGED THE TOPIC PATH FOR SERVO TWST CMD. CONTACT DAVID FOR QUESTIONS
+
 ---
 
 ## Table of Contents

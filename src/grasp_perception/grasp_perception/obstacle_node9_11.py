@@ -113,19 +113,19 @@ class RealSenseObstacleNode(Node):
         # labels = pcd.cluster_dbscan(eps=0.008, min_points=105)
         # labels = labels.numpy()
 
-        labels = pcd.cluster_dbscan(eps=0.009, min_points=105)
-        labels = labels.numpy()
+        #labels = pcd.cluster_dbscan(eps=0.009, min_points=105)
+        #
 
         # this selects by the biggest object (RAGGY SHAGGY SPECIAL)
         # should change to select closests to object coordinate
-        if labels.max() >= 0:
-            counts = numpy.bincount(labels[labels >= 0])
-            biggest = numpy.argmax(counts)
-            keep = numpy.where(labels == biggest)[0]
-            pcd = pcd.select_by_index(keep)
-        else:
-            print('no clusters') #shouldnt happen bruh
-            return
+        # if labels.max() >= 0:
+        #     counts = numpy.bincount(labels[labels >= 0])
+        #     biggest = numpy.argmax(counts)
+        #     keep = numpy.where(labels == biggest)[0]
+        #     pcd = pcd.select_by_index(keep)
+        # else:
+        #     print('no clusters') #shouldnt happen bruh
+        #     return
         
         # Principle Component Analysis (PCA)
         pcd_pts = pcd.point.positions.numpy()

@@ -25,9 +25,8 @@ pyads.open_port()
 plc = pyads.Connection(PLC_NETID, pyads.PORT_TC3PLC1, PLC_IP)
 try:
     plc.open()
-    
-    print(plc.read_by_name("MAIN.bStartHoming"))
     plc.write_by_name("MAIN.bStartHoming", True)
+    #plc.write_by_name("MAIN.bSuctionOn", False)
     
 except Exception as e:
     print(f"\nException: {e}")

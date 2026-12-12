@@ -61,16 +61,13 @@ class Gopal(Node):
 
         Y_DISTANCE_BETWEEN = 1.5185# check again
 
-        # if self.obj_stamp is not None:   # already got one, ignore
-        #     return
         dt = (self.get_clock().now() - Time.from_msg(msg.header.stamp)).nanoseconds * 1e-9
         
         delay = int((Y_DISTANCE_BETWEEN - msg.position.y)/speed - dt)
         x_now = msg.position.x
 
         # My cool transformation
-        x_cmd = 38000 + int(x_now * 100000) # 1000 machine unit is 1 cm # 39000
-
+        x_cmd = 39000 + int(x_now * 100 * (1000/1.8)) # 1 m = 100 cm, 1.8 cm = 1000 machine units
         print(dt)
         print(delay)
         self.plc.write_by_name("MAIN.rCmdX", x_cmd)
