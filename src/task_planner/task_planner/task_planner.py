@@ -20,10 +20,11 @@ CONVEYOR_WIDTH = 60 #cm
 NUM_BINS_X = 5
 NUM_BINS_Y = 30
 #current bins in the y dimension are shifted back by 4
-ARM_BIN_RANGE_Y = (4, 17)
+ARM_BIN_RANGE_Y = (2, 19)
 #Temp
-ARM_BIN_EXCLUSION = [(x, y) for x in [1] for y in range(4, 18)]
-# ARM_BIN_EXCLUSION = [(1, 10), (1, 11), (1, 12), (1, 13), (1, 14)]
+ARM_BIN_EXCLUSION = [(x, y) for x in [1] for y in range(6,10)]# [(x, y) for x in [1] for y in range(4, 16)]
+print(ARM_BIN_EXCLUSION)
+# [(1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15), (1, 16), (1, 17)]
 GANTRY_BIN_RANGE_Y = (10, 14)
 GANTRY_BIN_EXLUSION = []
 NUM_CLASSES = 5
@@ -170,11 +171,11 @@ class TaskPlannerNode(Node):
         for y in range(ARM_BIN_RANGE_Y[0], ARM_BIN_RANGE_Y[1] + 1):
             for x in range(1, NUM_BINS_X + 1):
                 arm_range.append((x, y))
-
+        print(arm_range)
         #remove excluded bins
         for exclusion in ARM_BIN_EXCLUSION:
             arm_range.remove(exclusion)
-
+        print(arm_range)
         #gantry bins
         for y in range(GANTRY_BIN_RANGE_Y[0], GANTRY_BIN_RANGE_Y[1] + 1):
             for x in range(1, NUM_BINS_X + 1):
