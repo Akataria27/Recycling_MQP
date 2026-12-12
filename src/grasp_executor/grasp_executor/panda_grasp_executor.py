@@ -80,7 +80,7 @@ class PandaGraspExecutor(Node):
             if msg.robot_mode == 4:
                 req = ErrorRecovery.Request()
                 future = self.recover.call_async(req)
-                sleep(3)
+                sleep(1.5)
                 # spin_until_future_complete breaks nodes 
                 print(future.result()) # this will probably not print success because reentrant group
                 if future:
@@ -153,13 +153,16 @@ class PandaGraspExecutor(Node):
 
         # 1. Attack
         self.get_logger().info(f"1. Attack Object!")
-        self.moveit2.move_to_pose(
+        n = self.moveit2.plan(
             position=[object.position.x, object.position.y, object.position.z - Z_drop],
             quat_xyzw=final_q,
             frame_id="panda_link0",
             cartesian=True
         )
-        self.moveit2.wait_until_executed()
+        # self._logger.warn(n.points[-1].time_from_start)
+        self.moveit2.execute(n)
+        sleep(1.8)
+        #self.moveit2.wait_until_executed()
 
         # 1. Hover
         # self.moveit2.move_to_pose(
@@ -178,9 +181,9 @@ class PandaGraspExecutor(Node):
         # 2. Gripper Close
         # self.moveit2_grab.close()
         # self.moveit2_grab.wait_until_executed()
-        # panda_py.libfranka.Gripper('172.16.0.2').move(width=0.0, speed=1.0)
         self.get_logger().info("2. Closing Gripper...")
-        panda_py.libfranka.Gripper('172.16.0.2').grasp(width=0.01, speed=1.0, force=40, epsilon_inner=0.1, epsilon_outer=1.0)
+        panda_py.libfranka.Gripper('172.16.0.2').grasp(width=0.03, speed=1.0, force=40, epsilon_inner=0.1, epsilon_outer=1.0)
+        self.franka_recover()
              
 
         # 3. Lift
