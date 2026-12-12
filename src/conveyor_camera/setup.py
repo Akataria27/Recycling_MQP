@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-package_name = 'my_node'
+package_name = 'conveyor_camera'
 
 setup(
     name=package_name,
@@ -14,7 +14,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='merlabros2',
-    maintainer_email='raghavn753@gmail.com',
+    maintainer_email='dli2@wpi.edu',
     description='TODO: Package description',
     license='TODO: License declaration',
     extras_require={
@@ -24,7 +24,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'node = my_node.node:main'
+            'cam = conveyor_camera.cam:main'
         ],
     },
 )

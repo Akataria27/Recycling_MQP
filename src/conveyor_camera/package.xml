@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>my_node</name>
+  <name>conveyor_camera</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
-  <maintainer email="raghavn753@gmail.com">merlabros2</maintainer>
+  <maintainer email="dli2@wpi.edu">merlabros2</maintainer>
   <license>TODO: License declaration</license>
 
   <depend>rclpy</depend>

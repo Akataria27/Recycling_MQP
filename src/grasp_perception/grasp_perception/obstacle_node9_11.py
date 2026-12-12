@@ -7,13 +7,9 @@ from rclpy.node import Node
 from sensor_msgs.msg import PointCloud2
 from std_msgs.msg import Header, Float32, Float32MultiArray
 
-# my constants
-MIN_DEPTH = .2
-MAX_DEPTH = 0.80 # we think at .85 m it cant see table, try more values
+MIN_DEPTH = .20
+MAX_DEPTH = 0.80 # we think at .80 m it cant see table, try more values
 
-SEARCH = 0.1
-
-OFFSET = 0.05
 class RealSenseObstacleNode(Node):
     def __init__(self):
         super().__init__('realsense_obstacle_node')
@@ -31,6 +27,7 @@ class RealSenseObstacleNode(Node):
 
         self.spatial = pyrealsense2.spatial_filter()
         self.temporal = pyrealsense2.temporal_filter()
+        self.holefill = pyrealsense2.hole_filling_filter()
 
         # Start Camera
         try:
@@ -78,12 +75,14 @@ class RealSenseObstacleNode(Node):
         frames = self.pipeline.wait_for_frames()
         aligned_frames = self.align.process(frames)
         depth_frame = aligned_frames.get_depth_frame()
-
+        
         if not depth_frame: 
             self.get_logger().fatal('not good')
             return
+        
         depth_frame = self.temporal.process(depth_frame)
         depth_frame = self.spatial.process(depth_frame)
+        # depth_frame = self.holefill.process(depth_frame)
 
         # 2. Generate Pyrealsense2 Point Cloud
         points = self.pointcloud.calculate(depth_frame)
@@ -99,36 +98,38 @@ class RealSenseObstacleNode(Node):
         # 4. Z Clamp
         mask = (points_np[:, 2] >= MIN_DEPTH) & (points_np[:, 2] <= MAX_DEPTH)
         points_np = points_np[mask]
-       
-        #if numpy.mean(points_np[:, 0]) < -0.1:
-            #return
-    
-        #5. Square XY
-        X_LOWER, X_UPPER = self.x_obj - SEARCH, self.x_obj + SEARCH
-        Y_LOWER, Y_UPPER = self.y_obj - SEARCH, self.y_obj + SEARCH
-        if len(points_np) > 0:
-            mask = (points_np[:, 0] >= X_LOWER) & (points_np[:, 0] <= X_UPPER)
-            points_np = points_np[mask]
-        if len(points_np) > 0:
-            mask = (points_np[:, 1] >= Y_LOWER) & (points_np[:, 1] <= Y_UPPER)
-            points_np = points_np[mask]
 
-        
-        # 6. Minimum Z + Offset
-        # if len(points_np) > 0:
-        #     min_z = points_np[:, 2].min()
-        #     mask = (points_np[:, 2] >= min_z) & (points_np[:, 2] <= min_z + OFFSET)
-        #     points_np = points_np[mask]
+        # 4. X Clamp
+        mask = (points_np[:, 0] >= -0.23) & (points_np[:, 0] <= 0.37)
+        points_np = points_np[mask]
 
         if len(points_np) <= 1000: 
-            return  
+            return 
         
-        # 7. Create Point Cloud In Open3D
-        pcd = open3d.geometry.PointCloud()
-        pcd.points = open3d.utility.Vector3dVector(points_np)
+        pcd = open3d.t.geometry.PointCloud()
+        pcd.point.positions = open3d.core.Tensor(points_np)
 
+        # DENSITY SCAN
+        # labels = pcd.cluster_dbscan(eps=0.008, min_points=105)
+        # labels = labels.numpy()
+
+        #labels = pcd.cluster_dbscan(eps=0.009, min_points=105)
+        #
+
+        # this selects by the biggest object (RAGGY SHAGGY SPECIAL)
+        # should change to select closests to object coordinate
+        # if labels.max() >= 0:
+        #     counts = numpy.bincount(labels[labels >= 0])
+        #     biggest = numpy.argmax(counts)
+        #     keep = numpy.where(labels == biggest)[0]
+        #     pcd = pcd.select_by_index(keep)
+        # else:
+        #     print('no clusters') #shouldnt happen bruh
+        #     return
+        
         # Principle Component Analysis (PCA)
-        xy = numpy.asarray(points_np, dtype=float)[:, :2]
+        pcd_pts = pcd.point.positions.numpy()
+        xy = numpy.asarray(pcd_pts, dtype=float)[:, :2]
         center = xy.mean(axis=0)
         centered = xy - center
         cov = numpy.cov(centered, rowvar=False)
@@ -137,23 +138,23 @@ class RealSenseObstacleNode(Node):
         yaw_grip = numpy.arctan2(minor[1], minor[0])
         self.pub1.publish(Float32(data=yaw_grip))
 
-        # 8. Publish Open3D Point Cloud
+        # 8. Ros2 Publish
         self.publish_cloud(pcd)
 
     def publish_cloud(self, pcd):
         header = Header()
         header.stamp = self.get_clock().now().to_msg()
-        header.frame_id = self.get_parameter('frame_id').value 
-        
-        points = numpy.asarray(pcd.points)
+        header.frame_id = self.get_parameter('frame_id').value
+
+        points = pcd.point.positions.numpy()
 
         if points.shape[0] == 0:
             print('\n There are no points in the cloud!!!!!! \n')
             return
 
         # Create and Publish Open3D Point Cloud Data As sensor_msgs_py.point_cloud2
-        msg = pc2.create_cloud_xyz32(header, points)
-        self.pub.publish(msg)
+        cluster1 = pc2.create_cloud_xyz32(header, points)
+        self.pub.publish(cluster1)
 
     def destroy_node(self):
         self.pipeline.stop()
